@@ -2,17 +2,94 @@ type PasswordResetEmailParams = {
   appName: string;
   code: string;
   expiryMinutes: number;
+  supportEmail?: string;
+};
+
+const COLORS = {
+  primary: '#2563EB',
+  ink: '#0F172A',
+  muted: '#64748B',
+  bg: '#F8FAFC',
+  card: '#FFFFFF',
+  border: '#E2E8F0',
 };
 
 export function buildPasswordResetEmailHtml(
   params: PasswordResetEmailParams,
 ): string {
-  return `
-    <p>Use this code to reset your ${params.appName} password:</p>
-    <p style="font-size:24px;font-weight:bold;letter-spacing:4px;">${params.code}</p>
-    <p>This code expires in ${params.expiryMinutes} minutes.</p>
-    <p>If you did not request a password reset, you can ignore this email.</p>
-  `.trim();
+  const {
+    appName,
+    code,
+    expiryMinutes,
+    supportEmail = 'support@novastore.app',
+  } = params;
+  const year = new Date().getFullYear();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset your password</title>
+</head>
+<body style="margin:0;padding:0;background:${COLORS.bg};">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${COLORS.bg};padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="padding:28px 32px 12px;border-bottom:1px solid ${COLORS.border};">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="width:36px;height:36px;border-radius:10px;background:${COLORS.primary};color:#fff;font-family:Manrope,Inter,Arial,sans-serif;font-weight:700;font-size:14px;text-align:center;line-height:36px;">
+                    N
+                  </td>
+                  <td style="padding-left:12px;font-family:Manrope,Inter,Arial,sans-serif;font-size:20px;font-weight:700;color:${COLORS.ink};letter-spacing:-0.02em;">
+                    ${escapeHtml(appName)}
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:6px 0 0;font-family:Inter,Segoe UI,Arial,sans-serif;font-size:13px;color:${COLORS.muted};">
+                Local commerce, clarified.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px 32px;font-family:Inter,Segoe UI,Arial,sans-serif;color:${COLORS.ink};">
+              <h1 style="margin:0 0 12px;font-family:Manrope,Inter,Arial,sans-serif;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${COLORS.ink};">
+                Reset your password
+              </h1>
+              <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:${COLORS.muted};">
+                Use this code to reset your ${escapeHtml(appName)} password:
+              </p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td align="center" style="background:${COLORS.bg};border:1px solid ${COLORS.border};border-radius:12px;padding:24px 16px;">
+                    <p style="margin:0;font-size:36px;font-weight:700;letter-spacing:10px;color:${COLORS.ink};font-family:JetBrains Mono,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">${escapeHtml(code)}</p>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;font-size:13px;line-height:1.5;color:${COLORS.muted};">
+                This code expires in <strong style="color:${COLORS.ink};">${expiryMinutes} minutes</strong>. If you did not request a password reset, you can ignore this email.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 32px;background:${COLORS.bg};border-top:1px solid ${COLORS.border};">
+              <p style="margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;font-size:12px;line-height:1.6;color:${COLORS.muted};">
+                Need help? Contact
+                <a href="mailto:${escapeHtml(supportEmail)}" style="color:${COLORS.primary};text-decoration:none;">${escapeHtml(supportEmail)}</a>
+                <br />
+                © ${year} Novalith Labs · ${escapeHtml(appName)}
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 }
 
 export function buildPasswordResetEmailText(
@@ -23,4 +100,13 @@ export function buildPasswordResetEmailText(
     `Expires in ${params.expiryMinutes} minutes.`,
     'If you did not request this, ignore this email.',
   ].join('\n');
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }

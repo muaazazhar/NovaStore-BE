@@ -17,12 +17,14 @@ export class EmailService {
   private transporter: nodemailer.Transporter | null = null;
 
   async sendVerificationEmail(to: string, code: string): Promise<void> {
-    const appName = process.env.APP_NAME?.trim() || 'Store App';
+    const appName = process.env.APP_NAME?.trim() || 'NovaStore';
+    const supportEmail =
+      process.env.MAIL_SUPPORT_EMAIL?.trim() || 'support@novastore.app';
     const expiryMinutes = Number(
       process.env.EMAIL_VERIFICATION_TOKEN_EXPIRY_MINUTES ?? 15,
     );
-    const templateParams = { appName, code, expiryMinutes };
-    const subject = `${appName} — Verify your email`;
+    const templateParams = { appName, code, expiryMinutes, supportEmail };
+    const subject = `Verify your ${appName} email`;
     const html = buildVerificationEmailHtml(templateParams);
     const text = buildVerificationEmailText(templateParams);
 
@@ -30,11 +32,13 @@ export class EmailService {
   }
 
   async sendPasswordResetEmail(to: string, code: string): Promise<void> {
-    const appName = process.env.APP_NAME?.trim() || 'Store App';
+    const appName = process.env.APP_NAME?.trim() || 'NovaStore';
+    const supportEmail =
+      process.env.MAIL_SUPPORT_EMAIL?.trim() || 'support@novastore.app';
     const expiryMinutes = Number(
       process.env.PASSWORD_RESET_EXPIRY_MINUTES ?? 15,
     );
-    const templateParams = { appName, code, expiryMinutes };
+    const templateParams = { appName, code, expiryMinutes, supportEmail };
     const subject = `${appName} — Your password reset code`;
     const html = buildPasswordResetEmailHtml(templateParams);
     const text = buildPasswordResetEmailText(templateParams);
@@ -78,10 +82,9 @@ export class EmailService {
     logLabel: string,
   ): Promise<void> {
     const fromEmail =
-      process.env.SMTP_FROM?.trim() || process.env.BREVO_SENDER_EMAIL?.trim();
-    if (!fromEmail) {
-      throw new Error('SMTP_FROM or BREVO_SENDER_EMAIL must be configured');
-    }
+      process.env.SMTP_FROM?.trim() ||
+      process.env.BREVO_SENDER_EMAIL?.trim() ||
+      'noreply@novastore.app';
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), SMTP_TIMEOUT_MS);
@@ -133,10 +136,10 @@ export class EmailService {
     appName: string,
     logLabel: string,
   ): Promise<void> {
-    const from = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim();
-    if (!from) {
-      throw new Error('SMTP_FROM or SMTP_USER must be configured');
-    }
+    const from =
+      process.env.SMTP_FROM?.trim() ||
+      process.env.SMTP_USER?.trim() ||
+      'noreply@novastore.app';
 
     const mail = {
       from: `"${appName}" <${from}>`,
