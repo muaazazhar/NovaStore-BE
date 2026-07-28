@@ -23,24 +23,44 @@ const logger = new Logger('DemoSeed');
 
 async function downloadImage(
   image: SeedImageRef,
+  attempts = 3,
 ): Promise<{ buffer: Buffer; mime: string; filename: string }> {
-  const response = await fetch(image.url, {
-    headers: {
-      'User-Agent': 'store-backend-demo-seed/1.0',
-      Accept: 'image/*',
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to download ${image.url} (${response.status})`);
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      const response = await fetch(image.url, {
+        headers: {
+          'User-Agent': 'store-backend-demo-seed/1.0',
+          Accept: 'image/*',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} for ${image.url}`);
+      }
+      const arrayBuffer = await response.arrayBuffer();
+      const contentType =
+        response.headers.get('content-type') ?? image.mime ?? 'image/jpeg';
+      const mime = contentType.split(';')[0].trim() || 'image/jpeg';
+      return {
+        buffer: Buffer.from(arrayBuffer),
+        mime,
+        filename: image.filename,
+      };
+    } catch (error) {
+      lastError = error;
+      logger.warn(
+        `Image download attempt ${attempt}/${attempts} failed for ${image.filename}`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
   }
-  const arrayBuffer = await response.arrayBuffer();
-  const contentType = response.headers.get('content-type') ?? image.mime ?? 'image/jpeg';
-  const mime = contentType.split(';')[0].trim() || 'image/jpeg';
-  return {
-    buffer: Buffer.from(arrayBuffer),
-    mime,
-    filename: image.filename,
-  };
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`Failed to download ${image.url}`);
 }
 
 function unitPrice(price: number, discount: number): number {
@@ -64,9 +84,9 @@ async function seedDemoStore() {
   const settingsRepo = dataSource.getRepository(PaymentSettings);
 
   // Ensure catalog is empty (safe if migration already ran)
-  await ordersRepo.clear();
-  await productsRepo.clear();
-  await categoriesRepo.clear();
+  await dataSource.query(`DELETE FROM "order"`);
+  await dataSource.query(`DELETE FROM "product"`);
+  await dataSource.query(`DELETE FROM "category"`);
   logger.log('Cleared existing orders, products, and categories');
 
   // Categories with images

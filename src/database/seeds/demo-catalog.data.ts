@@ -287,7 +287,7 @@ export const DEMO_PRODUCTS: SeedProductDef[] = [
     price: 560,
     discount: 0,
     categoryName: 'Household',
-    image: img('photo-1558642452-9d2a7deb7f62', 'paper-towels.jpg'),
+    image: img('photo-1488459716781-31db52582fe9', 'paper-towels.jpg'),
   },
 ];
 
