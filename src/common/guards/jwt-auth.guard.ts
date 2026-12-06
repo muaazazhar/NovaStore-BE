@@ -15,6 +15,7 @@ interface RequestWithHeaders {
     email: string;
     username: string;
     isVerified: boolean;
+    isDemo: boolean;
   };
 }
 
@@ -61,6 +62,7 @@ export class JwtAuthGuard implements CanActivate {
         email: user.email,
         username: user.username,
         isVerified: user.isVerified,
+        isDemo: user.isDemo,
       };
       return true;
     } catch (error) {
@@ -69,7 +71,8 @@ export class JwtAuthGuard implements CanActivate {
       }
       const isExpired =
         error instanceof Error &&
-        (error.name === 'TokenExpiredError' || error.message?.includes('expired'));
+        (error.name === 'TokenExpiredError' ||
+          error.message?.includes('expired'));
       if (isExpired) {
         throw new UnauthorizedException({
           message: 'Unauthorized',

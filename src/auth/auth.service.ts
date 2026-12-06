@@ -445,6 +445,10 @@ export class AuthService {
   }
 
   private async issuePasswordResetCodeIfAllowed(user: Users): Promise<void> {
+    // Demo logins are shared: never issue reset codes for them.
+    if (user.isDemo) {
+      return;
+    }
     const cooldownSeconds = getPasswordResetResendCooldownSeconds(user);
     if (cooldownSeconds > 0) {
       throw new HttpException(

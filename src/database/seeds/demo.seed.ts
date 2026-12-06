@@ -131,8 +131,10 @@ async function seedDemoStore() {
   logger.log(`Seeded ${DEMO_PRODUCTS.length} products`);
 
   // Admin (upsert from env)
-  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? 'admin@store.com';
-  const adminUsername = process.env.ADMIN_USERNAME?.trim().toLowerCase() ?? 'admin';
+  const adminEmail =
+    process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? 'admin@store.com';
+  const adminUsername =
+    process.env.ADMIN_USERNAME?.trim().toLowerCase() ?? 'admin';
   const adminPassword = process.env.ADMIN_PASSWORD?.trim() ?? 'admin123';
   const adminHash = await bcrypt.hash(adminPassword, 10);
 
@@ -150,6 +152,7 @@ async function seedDemoStore() {
       password: adminHash,
       role: 'admin',
       isVerified: true,
+      isDemo: true,
     });
   } else {
     admin.email = adminEmail;
@@ -160,6 +163,7 @@ async function seedDemoStore() {
     admin.password = adminHash;
     admin.role = 'admin';
     admin.isVerified = true;
+    admin.isDemo = true;
   }
   admin = await usersRepo.save(admin);
   logger.log(`Admin ready (${admin.email} / password from ADMIN_PASSWORD)`);
@@ -184,6 +188,7 @@ async function seedDemoStore() {
       password: customerHash,
       role: 'user',
       isVerified: true,
+      isDemo: true,
     });
   } else {
     customer.email = DEMO_CUSTOMER.email;
@@ -195,6 +200,7 @@ async function seedDemoStore() {
     customer.password = customerHash;
     customer.role = 'user';
     customer.isVerified = true;
+    customer.isDemo = true;
   }
   customer = await usersRepo.save(customer);
   logger.log(
@@ -347,7 +353,7 @@ async function seedDemoStore() {
 
   for (const [index, seed] of orderSeeds.entries()) {
     const isCustom = seed.orderType === 'custom';
-    const items = isCustom ? seed.customItems ?? [] : seed.items;
+    const items = isCustom ? (seed.customItems ?? []) : seed.items;
     const subtotal = isCustom
       ? 0
       : items.reduce((sum, item) => sum + Number(item.lineTotal), 0);
@@ -379,9 +385,7 @@ async function seedDemoStore() {
   logger.log('Demo store seed completed successfully');
   logger.log('--- Login credentials ---');
   logger.log(`Admin:    ${adminEmail} / ${adminPassword}`);
-  logger.log(
-    `Customer: ${DEMO_CUSTOMER.email} / ${DEMO_CUSTOMER.password}`,
-  );
+  logger.log(`Customer: ${DEMO_CUSTOMER.email} / ${DEMO_CUSTOMER.password}`);
 }
 
 seedDemoStore().catch(async (error: unknown) => {

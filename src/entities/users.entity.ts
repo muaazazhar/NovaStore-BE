@@ -32,6 +32,10 @@ export class Users {
   @Column({ default: false })
   isVerified: boolean;
 
+  /** Read-only showcase login: may sign in and read, never write. */
+  @Column({ name: 'is_demo', default: false })
+  isDemo: boolean;
+
   @Column({ type: 'varchar', nullable: true })
   verificationTokenHash: string | null;
 

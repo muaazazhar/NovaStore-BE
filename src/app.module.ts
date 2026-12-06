@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
+import { DemoModeInterceptor } from './common/demo/demo-mode.interceptor';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as dotenv from 'dotenv';
 import { AppController } from './app.controller';
@@ -44,6 +45,7 @@ dotenv.config({ path: 'src/.env' });
   controllers: [AppController],
   providers: [
     AppService,
+    { provide: APP_INTERCEPTOR, useClass: DemoModeInterceptor },
     {
       provide: APP_INTERCEPTOR,
       useClass: HttpLoggingInterceptor,
